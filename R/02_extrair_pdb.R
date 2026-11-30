@@ -38,10 +38,10 @@ run_pdb <- function(x, conteudo) {
   dados <- Reduce(rbind, dados)
   if (is.null(dados)) return(NULL)
 
-  # tira ordinal (2nd, 3rd) e unidade (10mJ, 100ms, 7fs)
+  # tira ordinal (2nd, 3rd) e unidade (10mJ, 100ms, 7fs, 2.7GHz -> "7GHZ", que existe no PDB)
   dados <- dados %>%
     mutate(codigo_pdb = toupper(codigo_pdb)) %>%
-    filter(!str_detect(codigo_pdb, "^\\d+(ST|ND|RD|TH|MJ|MS|FS|NS|PS|NM|UM|MM|KDA|KGY|MGY|HZ|KEV|MG|ML|UL|K)$"))
+    filter(!str_detect(codigo_pdb, "^\\d+(ST|ND|RD|TH|MJ|MS|FS|NS|PS|NM|UM|MM|KDA|KGY|MGY|HZ|GHZ|MHZ|KHZ|THZ|KEV|MG|ML|UL|K)$"))
 
   dados %>%
     group_by(codigo_pdb) %>%
@@ -51,9 +51,12 @@ run_pdb <- function(x, conteudo) {
 
 mencoes <- lapply(1:nrow(artigos), function(x) {
   arquivo <- sprintf("pdfs/%02d_%s.pdf", artigos$id[x], artigos$pmcid[x])
+  # artigo sem pdf no bucket (o 01 pula) nao derruba o script
+  if (!file.exists(arquivo)) return(NULL)
   message("Lendo: ", arquivo)
 
-  conteudo <- pdf_text(arquivo)
+  conteudo <- tryCatch(pdf_text(arquivo), error = function(e) NULL)
+  if (is.null(conteudo)) return(NULL)
   conteudo <- str_split(conteudo, "\\n")
   conteudo <- Reduce(c, conteudo)
 

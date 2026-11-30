@@ -24,6 +24,8 @@ ja_tem <- c()
 if (file.exists(arq_estruturas)) ja_tem <- c(ja_tem, read.csv(arq_estruturas)$codigo_pdb)
 if (file.exists(arq_nao_achou)) ja_tem <- c(ja_tem, read.csv(arq_nao_achou)$codigo_pdb)
 fila <- setdiff(codigos, ja_tem)
+# o script so grava no fim: em rodada grande roda em lotes (LOTE=200) pra nao perder horas num erro
+fila <- head(fila, as.integer(Sys.getenv("LOTE", length(fila))))
 
 message(length(fila), " codigos pra buscar")
 

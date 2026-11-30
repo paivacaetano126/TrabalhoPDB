@@ -7,7 +7,8 @@ api_busca <- "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 api_anotacoes <- "https://www.ebi.ac.uk/europepmc/annotations_api/annotationsByArticleIds"
 
 revistas <- c("IUCrJ", "PLoS Comput Biol")
-n_por_revista <- 10
+# rodada grande: pega TODO o historico elegivel das duas revistas (a IUCrJ tem so ~380 artigos OA com pdb)
+n_por_revista <- as.integer(Sys.getenv("N_POR_REVISTA", 10))
 min_codigos <- 3
 
 # a api as vezes devolve vazio, tenta de novo antes de desistir
@@ -32,6 +33,8 @@ busca_pagina <- function(revista, cursor) {
   res <- le_json(url)
 
   artigos <- res$resultList$result
+  # fim da lista: a api devolve result vazio
+  if (length(artigos) == 0 || is.null(artigos$pmcid)) return(list(artigos = tibble(), proximo = res$nextCursorMark))
   artigos <- tibble(revista = revista,
                     pmcid = artigos$pmcid,
                     pmid = as.numeric(artigos$pmid),

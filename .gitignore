@@ -25,3 +25,17 @@ pdfs/
 # Sistema
 Thumbs.db
 desktop.ini
+
+# resultados: tudo isso e gerado ao rodar o pipeline (e muda a cada rodada,
+# porque a Europe PMC atualiza a busca), entao nao vai para o repositorio
+dados/
+saida/
+logs/
+figuras/
+figuras_1000/
+relatorio/
+apresentacao_1000/
+
+# da pasta apresentacao/ so sobe o PDF final dos slides
+apresentacao/*
+!apresentacao/apresentacao.pdf
